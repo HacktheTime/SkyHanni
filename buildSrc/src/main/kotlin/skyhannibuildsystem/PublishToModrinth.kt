@@ -184,8 +184,6 @@ abstract class PublishToModrinth : DefaultTask() {
             }
 
         val modrinthInfo = projectTarget.modrinthInfo
-            ?: throw IllegalArgumentException("No ModrinthInfo found for ProjectTarget '$projectTarget'.")
-
         val modVersionObj = ModVersion.fromString(modVersion)
 
         val versionName = "$modVersion for $mcVersion"
@@ -195,7 +193,7 @@ abstract class PublishToModrinth : DefaultTask() {
         val loader = modrinthInfo.loader
         val versionType = if (modVersionObj.isBeta) "beta" else "release"
         val loaders = loader.toLoadersArray()
-        val featured = ProjectTarget.values().last() == projectTarget
+        val featured = ProjectTarget.entries.last() == projectTarget
         val status = "listed"
         val requestedStatus = "listed"
 

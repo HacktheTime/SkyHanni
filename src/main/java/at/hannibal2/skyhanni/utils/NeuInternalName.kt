@@ -44,10 +44,7 @@ open class NeuInternalName private constructor(internalName: String) : BNNEUItem
     val skyblockCommandId: String
         get() = when {
             isPet -> internalName.split(";").first()
-            isEnchantedBook && internalName.contains(";") -> {
-                val (name, level) = internalName.split(";", limit = 2)
-                "ENCHANTED_BOOK_${name}_$level"
-            }
+            isEnchantedBook && internalName.contains(";") -> ItemNameResolver.enchantedBookCommandId(internalName)
 
             else -> internalName
         }

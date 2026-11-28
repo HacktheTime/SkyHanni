@@ -48,10 +48,6 @@ object HypixelCommands {
         send("craft")
     }
 
-    fun npcOption(npc: String, answer: String) {
-        send("selectnpcoption $npc $answer")
-    }
-
     @Deprecated("Use WarpAPI.warp() instead", ReplaceWith("WarpAPI.warp(warp)"))
     fun warp(warp: String) {
         send("warp $warp")
