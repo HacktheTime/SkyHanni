@@ -124,7 +124,7 @@ abstract class PublishToModrinth : DefaultTask() {
     }
 
     private fun readVersionFromFile(): String? {
-        val versionFile = project.rootProject.file("buildTools/PROJECT_VERSION")
+        val versionFile = project.rootProject.file("buildSrc/PROJECT_VERSION")
         return if (versionFile.exists()) versionFile.readText().trim() else null
     }
 
