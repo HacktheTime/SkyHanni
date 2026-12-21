@@ -3,10 +3,13 @@ package at.hannibal2.skyhanni.features.dungeon
 import at.hannibal2.skyhanni.SkyHanniMod
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.data.PartyApi
 import at.hannibal2.skyhanni.events.chat.SkyHanniChatEvent
 import at.hannibal2.skyhanni.events.dungeon.DungeonCompleteEvent
+import at.hannibal2.skyhanni.events.dungeon.DungeonStartEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.HypixelCommands
+import at.hannibal2.skyhanni.utils.RegexUtils.find
 import at.hannibal2.skyhanni.utils.RegexUtils.matchMatcher
 import at.hannibal2.skyhanni.utils.repopatterns.RepoPattern
 
@@ -30,12 +33,31 @@ object BossDialogueDetector {
         "§[c4]\\[BOSS] (?<boss>[^§]+)§r§[fc]: (?<dialogue>.+)",
     )
 
-    private var dialogueCount = 0
-    private var warpQueued = false
-    private var phaseWarned = false
+    /**
+     * A party member starts traveling to another island in the middle of the
+     * run. The username and the destination are intentionally ignored.
+     *
+     * WRAPPED-REGEX-TEST: "  §9§l» §aSmoothEgg §eis traveling to §aPrivate Island §e§lFOLLOW"
+     */
+    private val partyTravelPattern by patternGroup.pattern(
+        "party.travel",
+        "is traveling to .+FOLLOW",
+    )
+
+    /**
+     * A party member disconnects and becomes a ghost.
+     *
+     * REGEX-TEST: ☠ SmoothEgg disconnected and became a ghost.
+     */
+    private val partyGhostPattern by patternGroup.pattern(
+        "party.ghost",
+        "disconnected and became a ghost",
+    )
+
     private var lastBoss: DungeonFloor? = null
-    private var finalKillTotalLines = 0
-    private var finalKillSeenLines = 0
+    private val sentPhaseWarnings = mutableSetOf<String>()
+    private var finalPhaseWarped = false
+    private var partyMemberLeft = false
 
     // region Dialogue line lists
 
@@ -50,7 +72,7 @@ object BossDialogueDetector {
         "Congratulations, you made it through the Entrance",
     )
 
-    private const val watcherWinLine = "You have proven yourself. You may pass."
+    private const val WATCHER_WIN_LINE = "You have proven yourself. You may pass."
 
     private val watcherSummonLines = listOf(
         "You'll do",
@@ -61,7 +83,7 @@ object BossDialogueDetector {
         "Go and live again",
     )
 
-    private const val watcherStopLine = "That will be enough for now"
+    private const val WATCHER_STOP_LINE = "That will be enough for now"
 
     private val bonzoIntroLines = listOf(
         "Gratz for making it this far, but I'm basically unbeatable",
@@ -77,11 +99,12 @@ object BossDialogueDetector {
         "I can revive myself and become much stronger",
     )
 
-    private val bonzoFinalKillLines = listOf(
-        "Alright, maybe I'm just weak after all",
-        "But my masters are a lot stronger",
-        "Just you wait",
-    )
+    /**
+     * The last line the boss speaks in its final phase, right before the
+     * dungeon ends. The remaining after-kill dialogue only plays after the
+     * run has already ended and is intentionally ignored.
+     */
+    private const val BONZO_WARP_LINES = "Sike!"
 
     private val scarfIntroLines = listOf(
         "This is where the journey ends for you, Adventurers",
@@ -91,17 +114,7 @@ object BossDialogueDetector {
         "This should be interesting",
     )
 
-    private val scarfPhase2Lines = listOf(
-        "Those toys are not strong enough I see",
-        "Don't get too excited though",
-        "Did you forget? I was taught by the best",
-    )
-
-    private val scarfFinalKillLines = listOf(
-        "Whatever...",
-        "You'll never beat my teacher",
-        "His technique.. is too advanced",
-    )
+    private const val SCARF_WARP_LINE = "Did you forget? I was taught by the best! Let's dance."
 
     private val professorIntroLines = listOf(
         "I was burdened with terrible news recently",
@@ -114,18 +127,7 @@ object BossDialogueDetector {
         "Even if you took my barrier down, I can still fight",
         "This time I'll be your opponent",
     )
-
-    private val professorPhase3Lines = listOf(
-        "I see. You have forced me to use my ultimate technique",
-        "These Guardians aren't just for show",
-        "The process is irreversible, but I'll be stronger than a Wither now",
-    )
-
-    private val professorFinalKillLines = listOf(
-        "What?! My Guardian power is unbeatable",
-        "How could you... I needed more power",
-        "I can't let my Master hear about this",
-    )
+    private const val PROFESSOR_WARP_LINE = "The process is irreversible, but I'll be stronger than a Wither now!"
 
     private val thornIntroLines = listOf(
         "Welcome Adventurers! I am Thorn, the Spirit! And host of the Vegan Trials",
@@ -135,11 +137,7 @@ object BossDialogueDetector {
         "And may you perish in a delightful way",
     )
 
-    private val thornFinalKillLines = listOf(
-        "This is it...where shall I go now",
-        "All those memories will be lost in time, like tears in rain",
-        "Congratulations humans, you may pass",
-    )
+    private const val THORN_WARP_LINE = "The process is irreversible, but I'll be stronger than a Wither now"
 
     private val lividWelcomeLines = listOf(
         "Welcome, you arrived right on time",
@@ -148,12 +146,6 @@ object BossDialogueDetector {
         "In a way, I have to thank you for getting rid of him",
         "I can now turn those Spirits into shadows of myself",
         "I respect you for making it to here, but I'll be your undoing",
-    )
-
-    private val lividFinalKillLines = listOf(
-        "Impossible! How did you figure out which one I was",
-        "If you think this is the end, you are so wrong",
-        "My shadows are everywhere, THEY WILL FIND YOU",
     )
 
     private val sadanIntroLines = listOf(
@@ -174,11 +166,7 @@ object BossDialogueDetector {
         "I'm sorry but I need to concentrate. I wish it didn't have to come to this",
     )
 
-    private val sadanFinalKillLines = listOf(
-        "NOOOOOOOOO",
-        "THIS IS IMPOSSIBLE",
-        "FATHER, FORGIVE ME",
-    )
+    private const val SADAN_WARP_LINE = "I'm sorry but I need to concentrate. I wish it didn't have to come to this."
 
     private val necronIntroLines = listOf(
         "Finally, I heard so much about you. The Eye likes you very much",
@@ -187,11 +175,7 @@ object BossDialogueDetector {
         "Goodbye",
     )
 
-    private val necronFinalKillLines = listOf(
-        "All this, for nothing",
-        "I understand your words now, my master",
-        "The Catacombs... are no more",
-    )
+    private const val NECRON_WARP_LINE = "I'm afraid, your journey ends now."
 
     // endregion
 
@@ -199,28 +183,54 @@ object BossDialogueDetector {
         lines.any { dialogue.contains(it) }
 
     private fun resetState() {
-        dialogueCount = 0
-        warpQueued = false
-        phaseWarned = false
         lastBoss = null
-        finalKillTotalLines = 0
-        finalKillSeenLines = 0
+        sentPhaseWarnings.clear()
+        finalPhaseWarped = false
+    }
+
+    /**
+     * Resets everything for a new dungeon run, including the party-left
+     * activation, so the detector starts out inactive again.
+     */
+    private fun resetAllState() {
+        resetState()
+        partyMemberLeft = false
     }
 
     private fun sendPartyChat(message: String) {
         HypixelCommands.partyChat(message)
     }
 
+    /**
+     * Sends [message] to party chat at most once per boss fight, so repeated
+     * dialogue lines from the same phase do not re-announce the phase.
+     */
+    private fun sendPhaseWarning(message: String) {
+        if (message in sentPhaseWarnings) return
+        sentPhaseWarnings.add(message)
+        sendPartyChat(message)
+    }
+
     private fun performWarp() {
-        HypixelCommands.warp("hub")
+        if (PartyApi.isPartyLeader()) PartyApi.warp()
+        else if (config.noPartyLeaderActive) {
+            HypixelCommands.partyChat("!warp", prefix = false)
+            HypixelCommands.partyChat("^SH Dungeon Boss Defeated Warp", prefix = false)
+        }
     }
 
     @HandleEvent(onlyOnIsland = IslandType.CATACOMBS)
     private fun onChat(event: SkyHanniChatEvent.Allow) {
         if (!config.enabled) return
-        if (!DungeonApi.inDungeon()) return
+        if (!(config.noPartyLeaderActive || PartyApi.isPartyLeader())) return
+        if (!DungeonApi.inDungeon()) error("How? We watch in catacombs?")
 
         val message = event.message
+
+        if (!partyMemberLeft) {
+            partyMemberLeft = partyTravelPattern.find(message) || partyGhostPattern.find(message)
+            return
+        }
 
         val (bossName, dialogue) = parseBossMessage(message) ?: return
 
@@ -238,7 +248,6 @@ object BossDialogueDetector {
             lastBoss = expectedBoss
         }
 
-        dialogueCount++
         handleFloorDialogue(expectedBoss, dialogue)
     }
 
@@ -266,17 +275,11 @@ object BossDialogueDetector {
         when {
             matchesAny(dialogue, watcherIntroLines) -> {
                 if (config.warnPhases || config.warnWatcherStart) {
-                    if (!phaseWarned) {
-                        sendPartyChat("Watcher fight started!")
-                        phaseWarned = true
-                    }
+                    sendPhaseWarning("Watcher fight started!")
                 }
-                dialogueCount = 0
-                warpQueued = false
             }
-            dialogue.contains(watcherWinLine) -> {
+            dialogue.contains(WATCHER_WIN_LINE) -> {
                 if (config.autoWarp) {
-                    sendPartyChat("Watcher defeated! Warping...")
                     performWarp()
                 }
             }
@@ -287,14 +290,11 @@ object BossDialogueDetector {
         when {
             matchesAny(dialogue, watcherIntroLines) || matchesAny(dialogue, watcherSummonLines) -> {
                 if (config.warnWatcherStart) {
-                    if (!phaseWarned) {
-                        sendPartyChat("Watcher mini-boss active!")
-                        phaseWarned = true
-                    }
+                    sendPhaseWarning("Watcher mini-boss active!")
                 }
             }
-            dialogue.contains(watcherStopLine) || dialogue.contains(watcherWinLine) -> {
-                phaseWarned = false
+            dialogue.contains(WATCHER_STOP_LINE) || dialogue.contains(WATCHER_WIN_LINE) -> {
+                sentPhaseWarnings.remove("Watcher mini-boss active!")
             }
         }
     }
@@ -315,127 +315,105 @@ object BossDialogueDetector {
     private fun handleBonzo(dialogue: String) {
         when {
             matchesAny(dialogue, bonzoIntroLines) -> {
-                if (config.warnPhases) sendPartyChat("Bonzo fight started!")
+                if (config.warnPhases) sendPhaseWarning("Bonzo fight started!")
             }
             matchesAny(dialogue, bonzoSecondPhaseLines) -> {
-                if (config.warnPhases) sendPartyChat("Bonzo phase 2!")
+                if (config.warnPhases) sendPhaseWarning("Bonzo phase 2!")
             }
-            matchesAny(dialogue, bonzoFinalKillLines) -> handleFinalKill()
+            dialogue.contains(BONZO_WARP_LINES) -> handleWarpLine()
         }
     }
 
     private fun handleScarf(dialogue: String) {
         when {
             matchesAny(dialogue, scarfIntroLines) -> {
-                if (config.warnPhases) sendPartyChat("Scarf fight started!")
+                if (config.warnPhases) sendPhaseWarning("Scarf fight started!")
             }
-            matchesAny(dialogue, scarfPhase2Lines) -> {
-                if (config.warnPhases) sendPartyChat("Scarf phase 2!")
-            }
-            matchesAny(dialogue, scarfFinalKillLines) -> handleFinalKill()
+            dialogue.contains(SCARF_WARP_LINE) -> handleWarpLine()
         }
     }
 
     private fun handleProfessor(dialogue: String) {
         when {
             matchesAny(dialogue, professorIntroLines) -> {
-                if (config.warnPhases) sendPartyChat("Professor fight started!")
+                if (config.warnPhases) sendPhaseWarning("Professor fight started!")
             }
             matchesAny(dialogue, professorPhase2Lines) -> {
-                if (config.warnPhases) sendPartyChat("Professor phase 2!")
+                if (config.warnPhases) sendPhaseWarning("Professor phase 2!")
             }
-            matchesAny(dialogue, professorPhase3Lines) -> {
-                if (config.warnPhases) sendPartyChat("Professor phase 3 (Guardian form)!")
-            }
-            matchesAny(dialogue, professorFinalKillLines) -> handleFinalKill()
+            dialogue.contains(PROFESSOR_WARP_LINE) -> handleWarpLine()
         }
     }
 
     private fun handleThorn(dialogue: String) {
         when {
             matchesAny(dialogue, thornIntroLines) -> {
-                if (config.warnPhases) sendPartyChat("Thorn fight started!")
+                if (config.warnPhases) sendPhaseWarning("Thorn fight started!")
             }
-            matchesAny(dialogue, thornFinalKillLines) -> handleFinalKill()
+            dialogue.contains(THORN_WARP_LINE) -> handleWarpLine()
         }
     }
 
     private fun handleLivid(dialogue: String) {
         when {
             matchesAny(dialogue, lividWelcomeLines) -> {
-                if (config.warnPhases) sendPartyChat("Livid fight started!")
+                handleWarpLine()
             }
-            matchesAny(dialogue, lividFinalKillLines) -> handleFinalKill()
         }
     }
 
     private fun handleSadan(dialogue: String) {
         when {
             matchesAny(dialogue, sadanIntroLines) -> {
-                if (config.warnPhases) sendPartyChat("Sadan fight started! Terracotta phase.")
+                if (config.warnPhases) sendPhaseWarning("Sadan fight started! Terracotta phase.")
             }
             matchesAny(dialogue, sadanPhase2Lines) -> {
-                if (config.warnPhases) sendPartyChat("Sadan phase 2 - Giants!")
+                if (config.warnPhases) sendPhaseWarning("Sadan phase 2 - Giants!")
             }
             matchesAny(dialogue, sadanPhase3Lines) -> {
-                if (config.warnPhases) sendPartyChat("Sadan phase 3 - Giant One!")
+                if (config.warnPhases) sendPhaseWarning("Sadan phase 3 - Giant One!")
             }
-            matchesAny(dialogue, sadanFinalKillLines) -> handleFinalKill()
+            dialogue.contains(SADAN_WARP_LINE) -> handleWarpLine()
         }
     }
 
     private fun handleNecron(dialogue: String) {
         when {
             matchesAny(dialogue, necronIntroLines) -> {
-                if (config.warnPhases) sendPartyChat("Necron fight started!")
+                if (config.warnPhases) sendPhaseWarning("Necron fight started!")
             }
-            matchesAny(dialogue, necronFinalKillLines) -> handleFinalKill()
+            dialogue.contains(NECRON_WARP_LINE) -> handleWarpLine()
         }
     }
 
-    private fun handleFinalKill() {
-        if (!config.autoWarp) return
+    /**
+     * Warps the party back to the hub when the boss speaks the last line of
+     * its final phase. The remaining after-kill dialogue plays after the
+     * dungeon already ended and never triggers a warp.
+     */
+    private fun handleWarpLine() {
+        if (!config.autoWarp || finalPhaseWarped) return
 
-        if (finalKillTotalLines == 0) {
-            finalKillTotalLines = countFinalKillLinesForFloor(lastBoss ?: return)
-            finalKillSeenLines = 1
-
-            if (finalKillTotalLines <= 5) {
-                sendPartyChat("Boss defeated! Warping...")
-                performWarp()
-            } else {
-                sendPartyChat("Boss defeated! Warping soon...")
-                warpQueued = true
-            }
-        } else {
-            finalKillSeenLines++
-
-            if (warpQueued && finalKillSeenLines >= finalKillTotalLines - 2) {
-                sendPartyChat("Warping now!")
-                performWarp()
-                warpQueued = false
-            }
-        }
+        finalPhaseWarped = true
+        performWarp()
     }
 
-    private fun countFinalKillLinesForFloor(floor: DungeonFloor): Int = when (floor) {
-        F1 -> bonzoFinalKillLines.size
-        F2 -> scarfFinalKillLines.size
-        F3 -> professorFinalKillLines.size
-        F4 -> thornFinalKillLines.size
-        F5 -> lividFinalKillLines.size
-        F6 -> sadanFinalKillLines.size
-        F7 -> necronFinalKillLines.size
-        E -> 0
+    /**
+     * The dungeon (re)starts with the Mort map line, so all fight state is
+     * reset for the new run.
+     */
+    @HandleEvent
+    private fun onDungeonStart(event: DungeonStartEvent) {
+        resetAllState()
     }
 
     @HandleEvent
     private fun onWorldChange() {
-        resetState()
+        resetAllState()
     }
 
     @HandleEvent
     private fun onDungeonEnd(event: DungeonCompleteEvent) {
-        resetState()
+        resetAllState()
     }
 }

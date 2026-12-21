@@ -11,7 +11,9 @@ class BossDialogueDetectorConfig {
     @Expose
     @ConfigOption(
         name = "Enabled",
-        desc = "Detects boss dialogue in Dungeons to trigger auto warp and party warnings.",
+        desc = "Detects boss dialogue in Dungeons to trigger auto warp and party warnings.\n" +
+            "§7Only becomes active after a party member left the dungeon\n" +
+            "§7(travel or ghost message) and resets when the dungeon (re)starts.",
     )
     @ConfigEditorBoolean
     @FeatureToggle
@@ -20,13 +22,23 @@ class BossDialogueDetectorConfig {
     @Expose
     @ConfigOption(
         name = "Auto Warp",
-        desc = "Automatically warp out when the final boss is defeated.\n" +
-            "§7If more than 5 final kill dialogue lines exist, warns the party before warping.",
+        desc = "Automatically /p warp when the final boss is defeated.\n" +
+            "§7Warp happens on the last message of the boss's last phase.",
     )
     @ConfigEditorBoolean
     @FeatureDependencyRequirement("#enabled")
     @FeatureToggle
     var autoWarp: Boolean = false
+
+    @Expose
+    @ConfigOption(
+        name = "Announce Party Chat as non Party Leder",
+        desc = "Announce things and send !warp even if not party leader\n"
+    )
+    @ConfigEditorBoolean
+    @FeatureDependencyRequirement("#enabled")
+    @FeatureToggle
+    var noPartyLeaderActive: Boolean = false
 
     @Expose
     @ConfigOption(
