@@ -19,7 +19,7 @@ object ChatPromptUtils {
     fun key(event: KeyDownEvent) {
         val activePrompt = activePromptBlock ?: return
         if (MinecraftCompat.screen != null) return
-        if (event.keyCode != activePrompt.keyCode || !event.keyCode.isKeyHeld()) return
+        if (event.key != activePrompt.keyCode || !event.key.isKeyHeld()) return
         activePromptBlock = null
         if (SkyHanniMod.feature.dev.debug.enabled){
             ChatUtils.chat("Chat Prompt reset")

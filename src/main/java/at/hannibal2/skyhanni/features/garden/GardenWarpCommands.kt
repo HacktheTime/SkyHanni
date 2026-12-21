@@ -56,7 +56,7 @@ object GardenWarpCommands {
     fun onKeyDown(event: KeyDownEvent) {
         if (MinecraftCompat.screen != null) return
 
-        when (event.keyCode) {
+        when (event.key) {
             config.homeHotkey -> {
                 WarpAPI.warpOffCooldown("garden")
             }
@@ -70,7 +70,6 @@ object GardenWarpCommands {
                 WarpAPI.setWarpCooldown()
                 HypixelCommands.teleportToPlot("barn")
             }
-
             else -> return
         }
     }

@@ -5,6 +5,8 @@ import at.hannibal2.skyhanni.config.core.config.KeyBind
 import at.hannibal2.skyhanni.config.features.chat.ChatConfig
 import at.hannibal2.skyhanni.utils.ConfigUtils
 import at.hannibal2.skyhanni.utils.ConfigUtils.asStructuredText
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.common.IMinecraft
 import io.github.notenoughupdates.moulconfig.common.RenderContext
 import io.github.notenoughupdates.moulconfig.gui.GuiContext
@@ -12,7 +14,6 @@ import io.github.notenoughupdates.moulconfig.gui.GuiOptionEditor
 import io.github.notenoughupdates.moulconfig.gui.KeyboardEvent
 import io.github.notenoughupdates.moulconfig.gui.MouseEvent
 import io.github.notenoughupdates.moulconfig.gui.editors.GuiOptionEditorKeybind
-import org.lwjgl.glfw.GLFW
 
 /**
  * Editor for [KeyBind.key] fields.
@@ -28,7 +29,7 @@ class GuiOptionEditorChatPromptKeybind(
 
     private var editingKeycode = false
 
-    private val globalKey: Int
+    private val globalKey: InputConstants.Key
         get() = SkyHanniMod.feature.chat.defaultChatPrompt
 
     override fun getHeight(): Int = base.height
@@ -37,12 +38,11 @@ class GuiOptionEditorChatPromptKeybind(
         base.setGuiContext(guiContext)
     }
 
-    private fun keyName(key: Int): String = IMinecraft.INSTANCE.getKeyName(key).text
+    private fun keyName(key: InputConstants.Key): String = key.fullDisplayName
 
     /** Normalized override: 0 means "no override, use global default". */
-    private fun currentKey(): Int {
-        val key = option.get() as Int
-        return if (key == 0 || key == GLFW.GLFW_KEY_UNKNOWN) 0 else key
+    private fun currentKey(): InputConstants.Key {
+        return option.get() as InputConstants.Key
     }
 
     override fun render(context: RenderContext, x: Int, y: Int, width: Int) {
@@ -50,7 +50,7 @@ class GuiOptionEditorChatPromptKeybind(
         super.render(context, x, y, width)
         val height = getHeight()
         val key = currentKey()
-        val hasOverride = key != 0
+        val hasOverride = key != InputConstants.UNKNOWN
         val mx = IMinecraft.INSTANCE.mouseX
         val my = IMinecraft.INSTANCE.mouseY
 
@@ -181,7 +181,7 @@ class GuiOptionEditorChatPromptKeybind(
                 if (event.pressed) return true
                 editingKeycode = false
                 val keycode = event.keycode
-                if (keycode == GLFW.GLFW_KEY_ESCAPE || keycode == 0) {
+                if (keycode == InputConstants.KEY_ESCAPE || keycode == 0) {
                     option.set(0)
                 } else {
                     option.set(keycode)

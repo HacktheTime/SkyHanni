@@ -20,6 +20,7 @@ import at.hannibal2.skyhanni.utils.BlockUtils.getBlockAt
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.EntityUtils
 import at.hannibal2.skyhanni.utils.HypixelCommands
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.InventoryDetector
 import at.hannibal2.skyhanni.utils.InventoryUtils
 import at.hannibal2.skyhanni.utils.ItemUtils.getCleanLore
@@ -47,7 +48,6 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.BrewingStandBlock
 import net.minecraft.world.level.block.ChestBlock
 import net.minecraft.world.level.block.WoolCarpetBlock
-import org.lwjgl.glfw.GLFW
 import java.awt.Color
 import kotlin.concurrent.atomics.AtomicInt
 
@@ -92,7 +92,7 @@ object BingoSplashBrewerHelpers {
             if (config.requireWitchPet && !SkyBlockUtils.isBingoProfile) {
                 val currentPet = CurrentPetApi.currentPet
                 val isWitchPet = currentPet?.fauxInternalName?.internalName?.matches("WITCH;[3-9]".toRegex()) == true
-                if ((currentPet?.level != 100 || !isWitchPet) && !GLFW.GLFW_KEY_LEFT_CONTROL.isKeyHeld()) {
+                if ((currentPet?.level != 100 || !isWitchPet) && !InputKeys.KEY_LCONTROL.isKeyHeld()) {
                     ChatUtils.clickToActionOrDisable(
                         "§cYou enabled Witch Requirement and dont have With Pet equipped! Equip a Witch Pet " +
                             "or Press Control while clicking to bypass this!",
@@ -181,7 +181,7 @@ object BingoSplashBrewerHelpers {
     fun keybindPressed(event: KeyDownEvent) {
         if (!screenDetector.isInside()) return
         val lastBrewingStandData = lastBrewingStandData ?: return
-        if (config.insertKeyBind == event.keyCode && event.keyCode.isKeyClicked()) {
+        if (config.insertKeyBind == event.key && event.key.isKeyClicked()) {
             val standInv = InventoryUtils.getItemsInOpenChestWithNull()
             val selfItems = InventoryUtils.getSlotsInOwnInventoryWithNull()
             val brewingMaterial = lastBrewingStandData.material

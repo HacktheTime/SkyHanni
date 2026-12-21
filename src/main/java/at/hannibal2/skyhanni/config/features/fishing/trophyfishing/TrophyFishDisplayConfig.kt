@@ -1,19 +1,19 @@
 package at.hannibal2.skyhanni.config.features.fishing.trophyfishing
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureDependencyRequirement
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.Position
 import at.hannibal2.skyhanni.config.DependencyDelegate
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDraggableList
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorDropdown
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.observer.Property
-import org.lwjgl.glfw.GLFW
 
 class TrophyFishDisplayConfig {
     @Expose
@@ -45,9 +45,9 @@ class TrophyFishDisplayConfig {
 
     @Expose
     @ConfigOption(name = "Keybind", desc = "")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
+    @ConfigEditorKeyMapping
     @FeatureDependencyRequirement("#isEnabled")
-    var keybind: Int = GLFW.GLFW_KEY_UNKNOWN
+    var keybind = InputConstants.UNKNOWN
 
     @Expose
     @ConfigOption(
@@ -127,13 +127,13 @@ class TrophyFishDisplayConfig {
     }
 
     @Expose
-    @ConfigOption(name = "Show ✖", desc = "Instead of the number 0, show §c✖ §7if not found.")
+    @ConfigOption(name = "Show ✖", desc = "Instead of the number 0, show §c✖ §rif not found.")
     @ConfigEditorBoolean
     @FeatureDependencyRequirement("#isEnabled")
     val showCross: Property<Boolean> = Property.of(false)
 
     @Expose
-    @ConfigOption(name = "Show ✔", desc = "Instead of the exact numbers, show §e§l✔ §7if found.")
+    @ConfigOption(name = "Show ✔", desc = "Instead of the exact numbers, show §e§l✔ §rif found.")
     @ConfigEditorBoolean
     @FeatureDependencyRequirement("#isEnabled")
     val showCheckmark: Property<Boolean> = Property.of(false)

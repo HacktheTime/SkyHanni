@@ -3,6 +3,7 @@ package at.hannibal2.skyhanni.config
 import at.hannibal2.skyhanni.features.misc.massconfiguration.FeatureToggleProcessor
 import at.hannibal2.skyhanni.features.misc.massconfiguration.FeatureToggleableOption
 import at.hannibal2.skyhanni.utils.ColorUtils.toColor
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.RenderUtils
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.SkyHanniBaseScreen
@@ -11,6 +12,7 @@ import at.hannibal2.skyhanni.utils.renderables.RenderableUtils.renderXYAligned
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
 import at.hannibal2.skyhanni.utils.renderables.primitives.text
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.ChromaColour
 import io.github.notenoughupdates.moulconfig.common.IMinecraft
 import net.minecraft.client.gui.screens.Screen
@@ -137,9 +139,8 @@ class ThirdPartyFeaturesScreen(
         )
     }
 
-    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: Int) {
-        // Explicit hitbox handling instead of relying on the global renderable click dispatch.
-        if (mouseButton == 0 && backButtonW > 0 &&
+    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {
+        if (key == InputKeys.MOUSE_BUTTON_LEFT && backButtonW > 0 &&
             originalMouseX in backButtonX..(backButtonX + backButtonW) &&
             originalMouseY in backButtonY..(backButtonY + backButtonH)
         ) {

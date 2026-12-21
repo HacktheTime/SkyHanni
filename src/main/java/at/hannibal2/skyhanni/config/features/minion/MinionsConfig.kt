@@ -1,16 +1,17 @@
 package at.hannibal2.skyhanni.config.features.minion
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureDependencyRequirement
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.Position
+import at.hannibal2.skyhanni.utils.InputKeys
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 
 class MinionsConfig {
     @Expose
@@ -84,8 +85,8 @@ class MinionsConfig {
             " It will open the recipe for you. It is planned for it to work on hover but as of now it is only" +
             " working for the currently held item (selected hotbar slot)",
     )
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_R)
-    var openMinionRecipeForHeldResource: Int = GLFW.GLFW_KEY_R
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_R)
+    var openMinionRecipeForHeldResource: InputConstants.Key = InputKeys.KEY_R
 
     @Expose
     @ConfigOption(
@@ -99,8 +100,8 @@ class MinionsConfig {
         name = "Search Minion Recipe Hotkey",
         desc = "Searches the recipies for this minion by name to easily find the overview.",
     )
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_Z)
-    var searchGenericMinionRecipesForHeldResource: Int =GLFW.GLFW_KEY_Z
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_Z)
+    var searchGenericMinionRecipesForHeldResource: InputConstants.Key = InputKeys.KEY_Z
     @Expose
     @ConfigOption(name = "Inferno Minion Profit Tracker", desc = "")
     @Accordion

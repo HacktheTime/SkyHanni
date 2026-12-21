@@ -20,7 +20,7 @@ object PetXPComGoalKeybind {
     fun onKeyClicked(event: KeyPressEvent) {
         if (MinecraftCompat.screen != null) return
         val key = config.petXpComGoalKeybind
-        if (event.keyCode != key) return
+        if (event.key != key) return
         if (key.isKeyClicked()) {
             if (InventoryUtils.getItemInHand()?.getInternalName()?.internalName.equals("SIMPLE_CARROT_CANDY")) {
                 HypixelCommands.pet()

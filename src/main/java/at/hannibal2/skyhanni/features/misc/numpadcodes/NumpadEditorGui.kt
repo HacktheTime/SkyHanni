@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.ClipboardUtils
 import at.hannibal2.skyhanni.utils.CommandSuggestionProvider
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.GuiScreenUtils
@@ -15,9 +16,9 @@ import at.hannibal2.skyhanni.utils.renderables.RenderableComponents
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
 import at.hannibal2.skyhanni.utils.renderables.primitives.TextFieldController
 import at.hannibal2.skyhanni.utils.ui.CommandSuggestionController
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.common.IMinecraft
 import kotlinx.coroutines.runBlocking
-import org.lwjgl.glfw.GLFW
 
 /**
  * Clean rebuilt NumpadEditorGui with:
@@ -450,7 +451,7 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
     private fun mouseIsOver(x: Int, y: Int, w: Int, h: Int) =
         GuiRenderUtils.isPointInRect(GuiScreenUtils.mouseX, GuiScreenUtils.mouseY, x, y, w, h)
 
-    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: Int) {
+    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {
         val totalW = 960
         val totalH = 520
         val left = (width - totalW) / 2
@@ -554,7 +555,7 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
             codeController?.click(
                 originalMouseX - editLeft,
                 originalMouseY - (editTop + 12),
-                GLFW.GLFW_KEY_LEFT_SHIFT.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_SHIFT.isKeyHeld(),
+                InputKeys.KEY_LSHIFT.isKeyHeld() || InputKeys.KEY_RSHIFT.isKeyHeld(),
             )
             return
         }
@@ -819,15 +820,15 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
         }
     }
 
-    override fun onKeyTyped(ch: Char?, keyCode: Int?) {
-        val kc = keyCode ?: -1
-        val ctrlHeld = GLFW.GLFW_KEY_LEFT_CONTROL.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_CONTROL.isKeyHeld()
+    override fun onKeyTyped(ch: Char?, key: InputConstants.Key?) {
+        val key = key ?: InputConstants.UNKNOWN
+        val ctrlHeld = InputKeys.KEY_LCONTROL.isKeyHeld() || InputKeys.KEY_RCONTROL.isKeyHeld()
 
         // Handle clipboard shortcuts when CTRL is held
         if (ctrlHeld) {
             try {
-                when (kc) {
-                    GLFW.GLFW_KEY_V -> {
+                when (key) {
+                    InputKeys.KEY_V -> {
                         val clip = try {
                             runBlocking { ClipboardUtils.readFromClipboard() } ?: ""
                         } catch (_: Throwable) {
@@ -918,7 +919,7 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
                         }
                         return
                     }
-                    GLFW.GLFW_KEY_R -> {
+                    InputKeys.KEY_R -> {
                         when (focusTarget) {
                             FocusTarget.CODE -> {
                                 val txt = codeController?.getText() ?: editCodeText
@@ -959,7 +960,7 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
                         }
                         return
                     }
-                    GLFW.GLFW_KEY_X -> {
+                    InputKeys.KEY_X -> {
                         when (focusTarget) {
                             FocusTarget.CODE -> {
                                 val txt = codeController?.getText() ?: editCodeText
@@ -1030,22 +1031,21 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
         }
 
         // PageUp/PageDown suggestions
-        if (suggestionController.visible && suggestionController.suggestions.isNotEmpty() && (kc == GLFW.GLFW_KEY_PAGE_DOWN || kc == GLFW
-                .GLFW_KEY_PAGE_UP)
+        if (suggestionController.visible && suggestionController.suggestions.isNotEmpty() && (key == InputKeys.KEY_PAGEDOWN || key == InputKeys.KEY_PAGEUP)
         ) {
-            pageSuggestions(kc == GLFW.GLFW_KEY_PAGE_DOWN); return
+            pageSuggestions(key == InputKeys.KEY_PAGEDOWN); return
         }
-        if ((kc == GLFW.GLFW_KEY_ENTER || kc == GLFW.GLFW_KEY_KP_ENTER) && suggestionController.visible && suggestionController.suggestions
+        if ((key == InputKeys.KEY_RETURN || key == InputKeys.KEY_NUMPADENTER) && suggestionController.visible && suggestionController.suggestions
                 .isNotEmpty()
         ) {
             acceptSuggestion(focusTarget == FocusTarget.ACTIONS); return
         }
-        if (suggestionController.visible && suggestionController.suggestions.isNotEmpty() && (kc == GLFW.GLFW_KEY_DOWN || kc == GLFW.GLFW_KEY_UP)) {
-            suggestionController.navigate(if (kc == GLFW.GLFW_KEY_DOWN) 1 else -1)
+        if (suggestionController.visible && suggestionController.suggestions.isNotEmpty() && (key == InputKeys.KEY_DOWN || key == InputKeys.KEY_UP)) {
+            suggestionController.navigate(if (key == InputKeys.KEY_DOWN) 1 else -1)
             suggestionSelectionVisible = true
             return
         }
-        if (kc == GLFW.GLFW_KEY_TAB && focusTarget == FocusTarget.ACTIONS) {
+        if (key == InputKeys.KEY_TAB && focusTarget == FocusTarget.ACTIONS) {
             if (suggestionController.visible && suggestionController.suggestions.isNotEmpty()) {
                 acceptSuggestion(true)
                 updateSuggestions(true)
@@ -1056,13 +1056,13 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
         // Forward char input
         try {
             if (focusTarget == FocusTarget.CODE) {
-                val allowed = (ch?.isDigit() == true) || keyCode in arrayOf(
-                    GLFW.GLFW_KEY_BACKSPACE,
-                    GLFW.GLFW_KEY_LEFT,
-                    GLFW.GLFW_KEY_RIGHT,
-                    GLFW.GLFW_KEY_DELETE,
+                val allowed = (ch?.isDigit() == true) || key in arrayOf(
+                    InputKeys.KEY_BACKSPACE,
+                    InputKeys.KEY_LEFT,
+                    InputKeys.KEY_RIGHT,
+                    InputKeys.KEY_DELETE,
                 )
-                if (allowed) codeController?.textboxKeyTyped(ch ?: '\u0000', keyCode ?: -1)
+                if (allowed) codeController?.textboxKeyTyped(ch ?: '\u0000', key.value)
                 editCodeText = codeController?.getText() ?: editCodeText
                 sanitizeCode()
                 return
@@ -1071,7 +1071,7 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
                     if (actionFocusedField == ActionField.COMMAND) actionCommandControllers.getOrNull(actionFocusedIndex) else actionDelayControllers.getOrNull(
                         actionFocusedIndex,
                     )
-                field?.textboxKeyTyped(ch ?: '\u0000', keyCode ?: -1)
+                field?.textboxKeyTyped(ch ?: '\u0000', key.value)
                 if (actionFocusedField == ActionField.COMMAND) {
                     editActionsList[actionFocusedIndex].command = field?.getText() ?: editActionsList[actionFocusedIndex].command
                     updateSuggestions(true)
@@ -1087,13 +1087,13 @@ class NumpadEditorGui : SkyHanniBaseScreen() {
         }
 
         // Enter adds new action if in actions focus
-        if ((kc == GLFW.GLFW_KEY_ENTER || kc == GLFW.GLFW_KEY_KP_ENTER) && focusTarget == FocusTarget.ACTIONS) {
+        if ((key == InputKeys.KEY_RETURN || key == InputKeys.KEY_NUMPADENTER) && focusTarget == FocusTarget.ACTIONS) {
             addAction(); return
         }
     }
 
-    override fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, clickedMouseButton: Int, timeSinceLastClick: Long) {
-        if (clickedMouseButton != 0) return
+    override fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, clickedMouseKey: InputConstants.Key, timeSinceLastClick: Long) {
+        if (clickedMouseKey != InputKeys.MOUSE_BUTTON_LEFT) return
         if (!currentlyEditing) return
         val totalW = 960
         val left = (width - totalW) / 2

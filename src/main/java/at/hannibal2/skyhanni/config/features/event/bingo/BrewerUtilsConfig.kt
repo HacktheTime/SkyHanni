@@ -1,12 +1,12 @@
 package at.hannibal2.skyhanni.config.features.event.bingo
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureToggle
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 
 class BrewerUtilsConfig {
     @Expose
@@ -30,8 +30,8 @@ class BrewerUtilsConfig {
     @Expose
     @ConfigOption(name = "Insert Right Item into Brewing Stand Or Get from Sacks", desc = "Like Highlight correct Item but with Keybind. " +
         "If you do no have the needed materials in your inventory it will try to get them from your sacks. ")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    val insertKeyBind: Int = GLFW.GLFW_KEY_UNKNOWN
+    @ConfigEditorKeyMapping
+    val insertKeyBind: InputConstants.Key = InputConstants.UNKNOWN
 
     @Expose
     @ConfigOption(

@@ -15,9 +15,11 @@ import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.compat.MouseCompat
 import at.hannibal2.skyhanni.utils.ui.CommandSuggestionController
 import at.hannibal2.skyhanni.utils.ClipboardUtils
+import at.hannibal2.skyhanni.utils.InputKeys
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.render.ShaderRenderUtils
+import com.mojang.blaze3d.platform.InputConstants
 import kotlinx.coroutines.runBlocking
-import org.lwjgl.glfw.GLFW
 
 class KeybindEditorGui : SkyHanniBaseScreen() {
     private val manager = Keybinds
@@ -56,7 +58,7 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
 
     // Combo capture base keys (non-modifiers)
     private val capturingBaseKeys = mutableSetOf<String>()
-    private val capturingBaseKeyCodes = mutableSetOf<Int>()
+    private val capturingBaseKeyCodes = mutableSetOf<InputConstants.Key>()
     private val capturingModifiersUsed = mutableSetOf<String>()
     private var captureHasBase = false
 
@@ -278,11 +280,11 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
         GuiRenderUtils.drawStringCentered(text, x + w / 2, y + 9)
     }
 
-    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: Int) {
+    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {
         // Keep both raw (original) and GUI-scaled mouse coordinates and test against both
         val rawX = originalMouseX; val rawY = originalMouseY
         val scaledX = GuiScreenUtils.mouseX; val scaledY = GuiScreenUtils.mouseY
-        val btn = mouseButton
+        val btn = key
         // Helper: return true if either coordinate space is inside the rect
         fun hit(left: Int, top: Int, w: Int, h: Int): Boolean =
             GuiRenderUtils.isPointInRect(scaledX, scaledY, left, top, w, h) || GuiRenderUtils.isPointInRect(rawX, rawY, left, top, w, h)
@@ -295,12 +297,11 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
             }
 
         // Capture mouse buttons (exclude left=0 and right=1) during combo recording
-        if (currentlyEditing && capturingCombo && btn >= 2) {
-            val synth = btn - 100
-            val name = KeyboardManager.getKeyName(btn).uppercase()
+        if (currentlyEditing && capturingCombo && btn == InputKeys.MOUSE_BUTTON_MIDDLE) {
+            val name = btn.fullDisplayName.uppercase()
             capturingBaseKeys += name
             // store synthetic negative key code (btnIndex - 100) consistent with KeyboardManager
-            capturingBaseKeyCodes += synth
+            capturingBaseKeyCodes += btn
             captureHasBase = true
             // If click outside combo box, consume to avoid accidental UI interaction
             // If click outside combo box, consume to avoid accidental UI interaction
@@ -347,12 +348,11 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
         if (hit(editLeft, editTop + 12, 260, 20)) {
              // start capture; if this was a mouse button press include it immediately
              capturingCombo = true; capturingBaseKeys.clear(); commandFieldFocused = false; suggestionController.reset()
-             if (btn >= 2) {
-                 val synth = btn - 100
+             if (btn == InputKeys.MOUSE_BUTTON_MIDDLE) {
                  try {
-                     val name = KeyboardManager.getKeyName(btn).uppercase()
+                     val name = btn.fullDisplayName.uppercase()
                      capturingBaseKeys += name
-                     capturingBaseKeyCodes += synth
+                     capturingBaseKeyCodes += btn
                      captureHasBase = true
                  } catch (_: Throwable) {}
              }
@@ -366,7 +366,7 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
             // choose scaled coords if available else fall back to raw for click position
             val clickX = if (GuiRenderUtils.isPointInRect(scaledX, scaledY, editLeft, warnY + 12, editW - 4, 20)) scaledX - editLeft else originalMouseX - editLeft
             val clickY = if (GuiRenderUtils.isPointInRect(scaledX, scaledY, editLeft, warnY + 12, editW - 4, 20)) scaledY - (warnY + 12) else originalMouseY - (warnY + 12)
-            commandField?.click(clickX, clickY, GLFW.GLFW_KEY_LEFT_SHIFT.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_SHIFT.isKeyHeld())
+            commandField?.click(clickX, clickY, InputKeys.KEY_LSHIFT.isKeyHeld() || InputKeys.KEY_RSHIFT.isKeyHeld())
              updateSuggestions(); return
          } else if (commandFieldFocused) {
              // clicking outside unfocus -> hide suggestions
@@ -425,8 +425,8 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
         if (hit(editLeft + 128, buttonsY, 120, 18)) { cancelEditing(); return }
     }
 
-    override fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, clickedMouseButton: Int, timeSinceLastClick: Long) {
-        if (clickedMouseButton != 0) return
+    override fun onMouseClickMove(originalMouseX: Int, originalMouseY: Int, clickedMouseKey: InputConstants.Key, timeSinceLastClick: Long) {
+        if (clickedMouseKey != InputKeys.MOUSE_BUTTON_LEFT) return
         if (!currentlyEditing) return
         if (commandFieldFocused) {
             val totalW = 860; val totalH = 520
@@ -478,45 +478,44 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
         }
     }
 
-    override fun onKeyTyped(typedChar: Char?, keyCode: Int?) {
-        val kc = keyCode
-        val ctrl = GLFW.GLFW_KEY_LEFT_CONTROL.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_CONTROL.isKeyHeld()
+    override fun onKeyTyped(typedChar: Char?, key: InputConstants.Key?) {
+        val ctrl = InputKeys.KEY_LCONTROL.isKeyHeld() || InputKeys.KEY_RCONTROL.isKeyHeld()
         if (commandField == null) ensureFields()
         val field = commandField ?: return
 
-        if (kc!=null) {
+        if (key != null) {
             // Combo capture base keys (non-modifiers)
             if (capturingCombo) {
-                when (kc) {
-                    GLFW.GLFW_KEY_ESCAPE -> {
+                when (key) {
+                    InputKeys.KEY_ESCAPE -> {
                         capturingCombo =
                             false; capturingBaseKeys.clear(); capturingBaseKeyCodes.clear(); capturingModifiersUsed.clear(); captureHasBase =
                             false; return
                     }
-                    GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> return
+                    InputKeys.KEY_RETURN, InputKeys.KEY_NUMPADENTER -> return
                     else -> {
-                        if (kc !in listOf(
-                                GLFW.GLFW_KEY_LEFT_CONTROL,
-                                GLFW.GLFW_KEY_RIGHT_CONTROL,
-                                GLFW.GLFW_KEY_LEFT_SHIFT,
-                                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                                GLFW.GLFW_KEY_LEFT_ALT,
-                                GLFW.GLFW_KEY_RIGHT_ALT
+                        if (key !in listOf(
+                                InputKeys.KEY_LCONTROL,
+                                InputKeys.KEY_RCONTROL,
+                                InputKeys.KEY_LSHIFT,
+                                InputKeys.KEY_RSHIFT,
+                                InputKeys.KEY_LALT,
+                                InputKeys.KEY_RALT
                             )
                         ) {
                             val name = try {
-                                KeyboardManager.getKeyName(kc).uppercase()
+                                key.fullDisplayName.uppercase()
                             } catch (_: Throwable) {
-                                kc.toString()
+                                key.toString()
                             }
-                            capturingBaseKeys += name; capturingBaseKeyCodes += kc; captureHasBase = true
-                            if (GLFW.GLFW_KEY_LEFT_CONTROL.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_CONTROL.isKeyHeld()) capturingModifiersUsed += "CTRL"
-                            if (GLFW.GLFW_KEY_LEFT_SHIFT.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_SHIFT.isKeyHeld()) capturingModifiersUsed += "SHIFT"
-                            if (GLFW.GLFW_KEY_LEFT_ALT.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_ALT.isKeyHeld()) capturingModifiersUsed += "ALT"
-                        } else when (kc) {
-                            GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_KEY_RIGHT_CONTROL -> capturingModifiersUsed += "CTRL"
-                            GLFW.GLFW_KEY_LEFT_SHIFT, GLFW.GLFW_KEY_RIGHT_SHIFT -> capturingModifiersUsed += "SHIFT"
-                            GLFW.GLFW_KEY_LEFT_ALT, GLFW.GLFW_KEY_RIGHT_ALT -> capturingModifiersUsed += "ALT"
+                            capturingBaseKeys += name; capturingBaseKeyCodes += key; captureHasBase = true
+                            if (InputKeys.KEY_LCONTROL.isKeyHeld() || InputKeys.KEY_RCONTROL.isKeyHeld()) capturingModifiersUsed += "CTRL"
+                            if (InputKeys.KEY_LSHIFT.isKeyHeld() || InputKeys.KEY_RSHIFT.isKeyHeld()) capturingModifiersUsed += "SHIFT"
+                            if (InputKeys.KEY_LALT.isKeyHeld() || InputKeys.KEY_RALT.isKeyHeld()) capturingModifiersUsed += "ALT"
+                        } else when (key) {
+                            InputKeys.KEY_LCONTROL, InputKeys.KEY_RCONTROL -> capturingModifiersUsed += "CTRL"
+                            InputKeys.KEY_LSHIFT, InputKeys.KEY_RSHIFT -> capturingModifiersUsed += "SHIFT"
+                            InputKeys.KEY_LALT, InputKeys.KEY_RALT -> capturingModifiersUsed += "ALT"
                         }
                         return
                     }
@@ -525,22 +524,22 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
 
             // Suggestion navigation
             if (suggestionController.visible && suggestionController.suggestions.isNotEmpty()) {
-                when (kc) {
-                    GLFW.GLFW_KEY_DOWN -> {
+                when (key) {
+                    InputKeys.KEY_DOWN -> {
                         suggestionController.navigate(1); return
                     }
-                    GLFW.GLFW_KEY_UP -> {
+                    InputKeys.KEY_UP -> {
                         suggestionController.navigate(-1); return
                     }
-                    GLFW.GLFW_KEY_PAGE_DOWN, GLFW.GLFW_KEY_PAGE_UP -> {
-                        pageSuggestions(kc == GLFW.GLFW_KEY_PAGE_DOWN); return
+                    InputKeys.KEY_PAGEUP, InputKeys.KEY_PAGEDOWN -> {
+                        pageSuggestions(key == InputKeys.KEY_PAGEDOWN); return
                     }
-                    GLFW.GLFW_KEY_TAB -> {
+                    InputKeys.KEY_TAB -> {
                         acceptSuggestion()
                         updateSuggestions()
                         return
                     }
-                    GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
+                    InputKeys.KEY_RETURN, InputKeys.KEY_NUMPADENTER -> {
                         acceptSuggestion(); return
                     }
                 }
@@ -549,22 +548,22 @@ class KeybindEditorGui : SkyHanniBaseScreen() {
             if (!currentlyEditing) return
 
             // Clipboard
-            if (ctrl && kc == GLFW.GLFW_KEY_C) {
+            if (ctrl && key == InputKeys.KEY_C) {
                 runBlocking { field.getSelectedText()?.takeIf { it.isNotEmpty() }?.let { ClipboardUtils.copyToClipboard(it) } }; return
             }
-            if (ctrl && kc == GLFW.GLFW_KEY_X) {
+            if (ctrl && key == InputKeys.KEY_X) {
                 runBlocking {
                     field.getSelectedText()?.takeIf { it.isNotEmpty() }?.let { ClipboardUtils.copyToClipboard(it); field.writeText("") }
                 }; editCommand = field.getText(); updateSuggestions(); return
             }
-            if (ctrl && kc == GLFW.GLFW_KEY_V) {
+            if (ctrl && key == InputKeys.KEY_V) {
                 runBlocking { ClipboardUtils.readFromClipboard()?.let { clip -> field.writeText(clip) } }; editCommand =
                     field.getText(); updateSuggestions(); return
             }
-            if (ctrl && kc == GLFW.GLFW_KEY_A) {
-                field.textboxKeyTyped(null, kc); return
+            if (ctrl && key == InputKeys.KEY_A) {
+                field.textboxKeyTyped(null, key.value); return
             }
-            field.textboxKeyTyped(typedChar, kc)
+            field.textboxKeyTyped(typedChar, key.value)
         }
         // Fallback manual insertion if unchanged and printable char
         if (!capturingCombo && typedChar != null && !Character.isISOControl(typedChar)) {

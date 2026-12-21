@@ -6,13 +6,14 @@ import at.hannibal2.skyhanni.data.FriendApi
 import at.hannibal2.skyhanni.data.PartyApi
 import at.hannibal2.skyhanni.data.model.TextInput
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
 import at.hannibal2.skyhanni.utils.StringUtils.cleanPlayerName
 import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
 import at.hannibal2.skyhanni.utils.compat.SkyHanniBaseScreen
 import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.ScrollValue
-import org.lwjgl.glfw.GLFW
+import com.mojang.blaze3d.platform.InputConstants
 
 /**
  * Standalone screen for editing per-user party command permissions.
@@ -111,13 +112,16 @@ class PartyUsersScreen : SkyHanniBaseScreen() {
         }
     }
 
-    override fun onKeyTyped(typedChar: Char?, keyCode: Int?) = keyCode?.let {
-        when {
-            keyCode == GLFW.GLFW_KEY_ESCAPE || KeyboardManager.checkIsInventoryClosure(keyCode) -> onClose()
-            keyCode == GLFW.GLFW_KEY_TAB && activeInput === addNameInput -> completeName()
-            keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER -> addUser()
-        }
-    } ?: Unit
+    override fun onKeyTyped(typedChar: Char?, key: InputConstants.Key?) {
+        key?.let {
+            when {
+                key == InputKeys.KEY_ESCAPE || KeyboardManager.checkIsInventoryClosure(key) -> onClose()
+                key == InputKeys.KEY_TAB && activeInput === addNameInput -> completeName()
+                key == InputKeys.KEY_RETURN || key == InputKeys.KEY_NUMPADENTER -> addUser()
+            }
+        } ?: Unit
+
+    }
 
     override fun isPauseScreen() = false
 

@@ -15,7 +15,6 @@ import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.INFINITE
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -152,8 +151,8 @@ object ComputerTimeOffset {
         )
     }
 
-    @HandleEvent(ProfileJoinEvent::class)
-    fun onProfileJoin() = DelayedRun.runDelayed(5.seconds, ::tryCheckOffset)
+    @HandleEvent
+    private fun onProfileJoin(event: ProfileJoinEvent) = DelayedRun.runDelayed(5.seconds, ::tryCheckOffset)
 
     @HandleEvent
     fun onDebugDataCollect(event: DebugDataCollectEvent) {

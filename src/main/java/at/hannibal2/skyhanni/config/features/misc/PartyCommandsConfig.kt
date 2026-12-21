@@ -170,14 +170,14 @@ class PartyCommandsConfig {
     @ConfigEditorBoolean
     @ConfigOption(
         name = "Ping",
-        desc = "Sends current ping into Party Chat if someone types §b!ping§7.\n" +
+        desc = "Sends current ping into Party Chat if someone types §b!ping§r.\n" +
             "§cNote: Will not work correctly with the Hypixel Ping API turned off in Dev.",
     )
     var pingCommand: Boolean = false
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "TPS", desc = "Sends current TPS into Party Chat if someone types §b!tps§7.")
+    @ConfigOption(name = "TPS", desc = "Sends current TPS into Party Chat if someone types §b!tps§r.")
     var tpsCommand: Boolean = false
 
     inner class TrustUserConfig(@Expose var name: String) : Config() {

@@ -1,14 +1,14 @@
 package at.hannibal2.skyhanni.utils.renderables.primitives
 
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
-import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
-import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
-import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.RenderUtils.HorizontalAlignment
 import at.hannibal2.skyhanni.utils.RenderUtils.VerticalAlignment
+import at.hannibal2.skyhanni.utils.compat.DrawContextUtils
+import at.hannibal2.skyhanni.utils.renderables.Renderable
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
-import org.lwjgl.glfw.GLFW
 import java.awt.Color
 
 /**
@@ -133,7 +133,7 @@ class TextFieldRenderable(
             }
             lastClickTime = now
 
-            val ctrlHeld = GLFW.GLFW_KEY_LEFT_CONTROL.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_CONTROL.isKeyHeld()
+            val ctrlHeld = InputKeys.KEY_LCONTROL.isKeyHeld() || InputKeys.KEY_RCONTROL.isKeyHeld()
 
             // helper to determine word boundaries at a caret position
             fun isWordChar(ch: Char): Boolean = Character.isLetterOrDigit(ch) || ch == '_'
@@ -273,8 +273,8 @@ class TextFieldRenderable(
             val selA = getSelectionStart()
             val selB = getSelectionEnd()
 
-            val ctrlHeld = GLFW.GLFW_KEY_LEFT_CONTROL.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_CONTROL.isKeyHeld()
-            val shiftHeld = GLFW.GLFW_KEY_LEFT_SHIFT.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_SHIFT.isKeyHeld()
+            val ctrlHeld = InputKeys.KEY_LCONTROL.isKeyHeld() || InputKeys.KEY_RCONTROL.isKeyHeld()
+            val shiftHeld = InputKeys.KEY_LSHIFT.isKeyHeld() || InputKeys.KEY_RSHIFT.isKeyHeld()
 
             fun isWordChar(ch: Char): Boolean = Character.isLetterOrDigit(ch) || ch == '_'
 
@@ -296,7 +296,7 @@ class TextFieldRenderable(
             }
 
             // Backspace (with Ctrl -> delete previous word)
-            if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+            if (keyCode == InputConstants.KEY_BACKSPACE) {
                 if (selA != null && selB != null && selA != selB) {
                     val a = selA.coerceAtMost(selB)
                     val b = selA.coerceAtLeast(selB)
@@ -321,7 +321,7 @@ class TextFieldRenderable(
             }
 
             // Delete key (Entf): delete selection or character after caret; Ctrl+Delete deletes next word
-            if (keyCode == GLFW.GLFW_KEY_DELETE) {
+            if (keyCode == InputConstants.KEY_DELETE) {
                 if (selA != null && selB != null && selA != selB) {
                     val a = selA.coerceAtMost(selB)
                     val b = selA.coerceAtLeast(selB)
@@ -346,7 +346,7 @@ class TextFieldRenderable(
             }
 
             // Ctrl+A -> select all (also supported by GUI but handle here for direct field focus)
-            if (keyCode == GLFW.GLFW_KEY_A && ctrlHeld) {
+            if (keyCode == InputConstants.KEY_A && ctrlHeld) {
                 setSelection(0, text.length)
                 setCaret(text.length)
                 ensureCaretVisible()
@@ -354,7 +354,7 @@ class TextFieldRenderable(
             }
 
             // Left / Right / Home / End navigation with optional Shift selection and Ctrl word-jump
-            if (keyCode == GLFW.GLFW_KEY_LEFT) {
+            if (keyCode == InputConstants.KEY_LEFT) {
                 val caret = getCaret().coerceIn(0, text.length)
                 val newCaret = if (ctrlHeld) findWordStartLeft(caret) else (caret - 1).coerceAtLeast(0)
                 if (shiftHeld) {
@@ -367,7 +367,7 @@ class TextFieldRenderable(
                 return
             }
 
-            if (keyCode == GLFW.GLFW_KEY_RIGHT) {
+            if (keyCode == InputConstants.KEY_RIGHT) {
                 val caret = getCaret().coerceIn(0, text.length)
                 val newCaret = if (ctrlHeld) findWordStartRight(caret) else (caret + 1).coerceAtMost(text.length)
                 if (shiftHeld) {
@@ -380,7 +380,7 @@ class TextFieldRenderable(
                 return
             }
 
-            if (keyCode == GLFW.GLFW_KEY_HOME) {
+            if (keyCode == InputConstants.KEY_HOME) {
                 val newCaret = 0
                 if (shiftHeld) {
                     val anchor = getSelectionStart() ?: getCaret()
@@ -392,7 +392,7 @@ class TextFieldRenderable(
                 return
             }
 
-            if (keyCode == GLFW.GLFW_KEY_END) {
+            if (keyCode == InputConstants.KEY_END) {
                 val newCaret = text.length
                 if (shiftHeld) {
                     val anchor = getSelectionStart() ?: getCaret()

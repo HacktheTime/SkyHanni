@@ -13,10 +13,10 @@ import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 class SkyMartConfig {
     @Expose
-    @ConfigOption(name = "Copper Price", desc = "Show copper to coin prices inside the SkyMart inventory.")
+    @ConfigOption(name = "Brass Price", desc = "Show Brass to coin prices inside the SkyMart inventory.")
     @ConfigEditorBoolean
     @FeatureToggle
-    var copperPrice: Boolean = false
+    var brassPrice: Boolean = false
 
     @Expose
     @ConfigOption(name = "Item Scale", desc = "Change the size of the items.")
@@ -24,11 +24,11 @@ class SkyMartConfig {
     @FeatureDependencyRequirement("#copperPrice")
     var itemScale: Double = 1.0
 
-    // TODO move to an accordion for Copper Price Config, rename to position
+    // TODO move to an accordion for Brass Price Config, rename to position
     @Expose
-    @ConfigLink(owner = SkyMartConfig::class, field = "copperPrice")
+    @ConfigLink(owner = SkyMartConfig::class, field = "brassPrice")
     @FeatureDependencyRequirement("#copperPrice")
-    val copperPricePos: Position = Position(211, 132)
+    val brassPricePos: Position = Position(211, 132)
 
     @Expose
     @ConfigOption(

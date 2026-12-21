@@ -18,6 +18,7 @@ import at.hannibal2.skyhanni.features.inventory.searchablestorage.SearchableStor
 import at.hannibal2.skyhanni.features.inventory.searchablestorage.SearchableStorageUtil.searchModeRenderable
 import at.hannibal2.skyhanni.features.inventory.searchablestorage.SearchableStorageUtil.sortModeRenderable
 import at.hannibal2.skyhanni.utils.GuiRenderUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.ItemPriceUtils.getPrice
 import at.hannibal2.skyhanni.utils.ItemUtils.getInternalName
 import at.hannibal2.skyhanni.utils.ItemUtils.getLore
@@ -33,9 +34,8 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
-import com.mojang.blaze3d.opengl.GlStateManager
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.world.item.ItemStack
-import org.lwjgl.glfw.GLFW
 import java.awt.Color
 
 class SearchableStorageGui(private var search: String = "") : SkyHanniBaseScreen() {
@@ -152,9 +152,9 @@ class SearchableStorageGui(private var search: String = "") : SkyHanniBaseScreen
         return Renderable.vertical(listOf(header, placeholder, content, placeholder, footer))
     }
 
-    override fun onKeyTyped(typedChar: Char?, keyCode: Int?) {
-        when (keyCode) {
-            GLFW.GLFW_KEY_PAGE_UP -> {
+    override fun onKeyTyped(typedChar: Char?, key: InputConstants.Key?) {
+        when (key) {
+            InputKeys.KEY_PAGEUP -> {
                 if (displayedStorages.isNotEmpty()) {
                     displayedStorages = listOf()
                     selectedItem = NeuInternalName.NONE
@@ -170,6 +170,7 @@ class SearchableStorageGui(private var search: String = "") : SkyHanniBaseScreen
             }
         }
     }
+
 
     override fun onHandleMouseInput() {
         val (relativeMouseX, relativeMouseY) = getRelativeMousePos()
@@ -191,8 +192,8 @@ class SearchableStorageGui(private var search: String = "") : SkyHanniBaseScreen
         return
     }
 
-    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: Int) {
-        val (relativeMouseX, relativeMouseY) = getRelativeMousePos()
+    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {
+        val [relativeMouseX, relativeMouseY] = getRelativeMousePos()
 
         searchModeRenderable.handleClick(relativeMouseX, relativeMouseY, { it.height * 1 }, { it % 2 != 0 }) { index ->
             searchMode = SearchMode.entries.getOrNull((index - 1) / 2) ?: searchMode
@@ -218,7 +219,7 @@ class SearchableStorageGui(private var search: String = "") : SkyHanniBaseScreen
             else displayedStorages = allStorages.subList(start, end)
         }
 
-        if (before != SearchableStorageUtil.selectedPage || mouseButton != 0) return
+        if (before != SearchableStorageUtil.selectedPage || key != InputKeys.MOUSE_BUTTON_LEFT) return
 
         if (displayedStorages.isEmpty()) {
             val item = displayedItems.firstOrNull {

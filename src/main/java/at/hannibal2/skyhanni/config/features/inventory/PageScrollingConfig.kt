@@ -1,11 +1,12 @@
 package at.hannibal2.skyhanni.config.features.inventory
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.config.FeatureDependencyRequirement
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 
 class PageScrollingConfig {
     @Expose
@@ -18,9 +19,9 @@ class PageScrollingConfig {
         name = "Bypass Key",
         desc = "When the key is held allows you to scroll even though you are over an item.",
     )
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_LEFT_SHIFT)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_LSHIFT)
     @FeatureDependencyRequirement("#enable")
-    var bypassKey: Int = GLFW.GLFW_KEY_LEFT_SHIFT
+    var bypassKey = InputKeys.KEY_LSHIFT
 
     @Expose
     @ConfigOption(

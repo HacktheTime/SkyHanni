@@ -188,7 +188,7 @@ abstract class PublishToModrinth : DefaultTask() {
 
         val versionName = "$modVersion for $mcVersion"
         val versionNumber = modVersionObj.asString
-        val dependencies = modrinthInfo.dependencies.createDependencyArray()
+        val dependencies = modrinthInfo.getDependenciesAndIncompatible().createDependencyArray()
         val gameVersions = modrinthInfo.minecraftVersions.toVersionArray()
         val loader = modrinthInfo.loader
         val versionType = if (modVersionObj.isBeta) "beta" else "release"

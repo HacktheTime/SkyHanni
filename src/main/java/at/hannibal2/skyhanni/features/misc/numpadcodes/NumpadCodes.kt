@@ -14,6 +14,7 @@ import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.utils.ChatUtils
 import at.hannibal2.skyhanni.utils.DelayedRun
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
+import com.mojang.blaze3d.platform.InputConstants
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -98,19 +99,19 @@ object NumpadCodes {
     private const val MC_GOLD = "§6"
 
     // keybinds read from config on load
-    private var key_numpad0 = 0
-    private var key_numpad1 = 0
-    private var key_numpad2 = 0
-    private var key_numpad3 = 0
-    private var key_numpad4 = 0
-    private var key_numpad5 = 0
-    private var key_numpad6 = 0
-    private var key_numpad7 = 0
-    private var key_numpad8 = 0
-    private var key_numpad9 = 0
-    private var key_enter = 0
-    private var key_deleteLast = 0
-    private var key_clear = 0
+    private lateinit var key_numpad0: InputConstants.Key
+    private lateinit var key_numpad1 :InputConstants.Key
+    private lateinit var key_numpad2 :InputConstants.Key
+    private lateinit var key_numpad3 :InputConstants.Key
+    private lateinit var key_numpad4 :InputConstants.Key
+    private lateinit var key_numpad5 :InputConstants.Key
+    private lateinit var key_numpad6 :InputConstants.Key
+    private lateinit var key_numpad7 :InputConstants.Key
+    private lateinit var key_numpad8 :InputConstants.Key
+    private lateinit var key_numpad9 :InputConstants.Key
+    private lateinit var key_enter :InputConstants.Key
+    private lateinit var key_deleteLast :InputConstants.Key
+    private lateinit var key_clear :InputConstants.Key
 
     private val backgroundExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     private val commandExecutor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
@@ -210,7 +211,7 @@ object NumpadCodes {
         if (!settings.enabled) return
         if (MinecraftCompat.screen != null) return
 
-        val mapped = when (event.keyCode) {
+        val mapped = when (event.key) {
             key_numpad0 -> "0"
             key_numpad1 -> "1"
             key_numpad2 -> "2"

@@ -1,18 +1,18 @@
 package at.hannibal2.skyhanni.config.features.misc
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureDependencyRequirement
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.Position
-import at.hannibal2.skyhanni.config.features.combat.InstanceChestProfitConfig
+import at.hannibal2.skyhanni.data.IslandType
+import at.hannibal2.skyhanni.utils.InputKeys
 import com.google.gson.annotations.Expose
-import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorText
 import io.github.notenoughupdates.moulconfig.annotations.ConfigLink
-import at.hannibal2.skyhanni.data.IslandType
-import org.lwjgl.glfw.GLFW
+import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 
 // New small serializable types for storing numpad codes in the FEATURES config
 data class SavedNumpadAction(
@@ -84,79 +84,80 @@ class NumpadConfig {
 
     @Expose
     @ConfigOption(name = "Numpad 0", desc = "Key for digit 0")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_0)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD0)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad0: Int = GLFW.GLFW_KEY_KP_0
+    var key_numpad0: InputConstants.Key = InputKeys.KEY_NUMPAD0
 
     @Expose
     @ConfigOption(name = "Numpad 1", desc = "Key for digit 1")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_1)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD1)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad1: Int = GLFW.GLFW_KEY_KP_1
+    var key_numpad1: InputConstants.Key = InputKeys.KEY_NUMPAD1
 
     @Expose
     @ConfigOption(name = "Numpad 2", desc = "Key for digit 2")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_2)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD2)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad2: Int = GLFW.GLFW_KEY_KP_2
+    var key_numpad2: InputConstants.Key = InputKeys.KEY_NUMPAD2
 
     @Expose
     @ConfigOption(name = "Numpad 3", desc = "Key for digit 3")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_3)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD3)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad3: Int = GLFW.GLFW_KEY_KP_3
+    var key_numpad3: InputConstants.Key = InputKeys.KEY_NUMPAD3
 
     @Expose
     @ConfigOption(name = "Numpad 4", desc = "Key for digit 4")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_4)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD4)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad4: Int = GLFW.GLFW_KEY_KP_4
+    var key_numpad4: InputConstants.Key = InputKeys.KEY_NUMPAD4
 
     @Expose
     @ConfigOption(name = "Numpad 5", desc = "Key for digit 5")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_5)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD5)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad5: Int = GLFW.GLFW_KEY_KP_5
+    var key_numpad5: InputConstants.Key = InputKeys.KEY_NUMPAD5
 
     @Expose
     @ConfigOption(name = "Numpad 6", desc = "Key for digit 6")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_6)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD6)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad6: Int = GLFW.GLFW_KEY_KP_6
+    var key_numpad6: InputConstants.Key = InputKeys.KEY_NUMPAD6
 
     @Expose
     @ConfigOption(name = "Numpad 7", desc = "Key for digit 7")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_7)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD7)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad7: Int = GLFW.GLFW_KEY_KP_7
+    var key_numpad7: InputConstants.Key = InputKeys.KEY_NUMPAD7
 
     @Expose
     @ConfigOption(name = "Numpad 8", desc = "Key for digit 8")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_8)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD8)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad8: Int = GLFW.GLFW_KEY_KP_8
+    var key_numpad8: InputConstants.Key = InputKeys.KEY_NUMPAD8
 
     @Expose
     @ConfigOption(name = "Numpad 9", desc = "Key for digit 9")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_9)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPAD9)
     @FeatureDependencyRequirement("#enabled")
-    var key_numpad9: Int = GLFW.GLFW_KEY_KP_9
+    var key_numpad9: InputConstants.Key = InputKeys.KEY_NUMPAD9
 
     @Expose
     @ConfigOption(name = "Enter (activate)", desc = "Key used to activate the entered code")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_ENTER)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_NUMPADENTER)
     @FeatureDependencyRequirement("#enabled")
-    var key_enter: Int = GLFW.GLFW_KEY_KP_ENTER
+    var key_enter: InputConstants.Key = InputKeys.KEY_NUMPADENTER
 
     @Expose
     @ConfigOption(name = "Delete last (+)", desc = "Key used to delete the last entered digit")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_ADD)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_ADD)
     @FeatureDependencyRequirement("#enabled")
-    var key_deleteLast: Int = GLFW.GLFW_KEY_KP_ADD
+    var key_deleteLast: InputConstants.Key = InputKeys.KEY_ADD
 
     @Expose
     @ConfigOption(name = "Clear (-)", desc = "Key used to clear the current input")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_KP_SUBTRACT)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_MINUS)
+    //FIXME inputConstants.KEY_SUBTRACT does not exist.
     @FeatureDependencyRequirement("#enabled")
-    var key_clear: Int = GLFW.GLFW_KEY_KP_SUBTRACT
+    var key_clear: InputConstants.Key = InputKeys.KEY_SUBTRACT
 }

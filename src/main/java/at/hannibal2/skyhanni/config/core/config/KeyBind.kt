@@ -1,27 +1,27 @@
 package at.hannibal2.skyhanni.config.core.config
 
 import at.hannibal2.skyhanni.SkyHanniMod
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import com.google.gson.annotations.Expose
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorSlider
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
-import org.lwjgl.glfw.GLFW
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 data class KeyBind(
     @Expose
     @ConfigOption(name = "Keybind", desc = "The keybind to use for this action")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_UNKNOWN)
-    var key: Int = 0, // Null means for default Chat Prompt Key → changeable all at once globally with overrides
+    @ConfigEditorKeyMapping
+    var key: InputConstants.Key = InputConstants.UNKNOWN, // Null means for default Chat Prompt Key → changeable all at once globally with overrides
     @Expose
     @ConfigOption(name = "Expiration Time", desc = "The amount of time after which the action expires (in seconds)")
     @ConfigEditorSlider(5f, 60f, 1f)
     var expirationTime: Int = 10,
 ) {
-    fun getEffectiveKey(): Int {
-        if (key != 0) return key
+    fun getEffectiveKey(): InputConstants.Key {
+        if (key != InputConstants.UNKNOWN) return key
         return SkyHanniMod.feature.chat.defaultChatPrompt
     }
 
@@ -30,6 +30,6 @@ data class KeyBind(
     }
 
     fun getEffectiveKeyString(): String {
-        return KeyboardManager.getKeyName(getEffectiveKey())
+        return getEffectiveKey().fullDisplayName
     }
 }

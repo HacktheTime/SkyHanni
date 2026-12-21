@@ -46,8 +46,8 @@ object SearchableStorage {
     var waypoints = listOf<LorenzVec>()
     var inventoryName = ""
 
-    @HandleEvent(GuiContainerEvent.BackgroundDrawnEvent::class)
-    fun onBackgroundDrawn() {
+    @HandleEvent
+    fun onBackgroundDrawn(event: GuiContainerEvent.BackgroundDrawnEvent) {
         InventoryUtils.getItemsInOpenChest().forEach { slot ->
             val slotNumber = when (inventoryName) {
                 "Chest" -> slot.index
@@ -60,8 +60,7 @@ object SearchableStorage {
         }
     }
 
-    @HandleEvent(SecondPassedEvent::class)
-    fun onSecondPassed() {
+    fun onSecondPassed(event: SecondPassedEvent) {
         if (lastCloseTime.passedSince() <= 30.seconds) return
         highlightSlots = listOf()
         waypoints = listOf()

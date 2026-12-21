@@ -3,7 +3,6 @@ package at.hannibal2.skyhanni.config.commands
 import at.hannibal2.skyhanni.api.event.HandleEvent
 import at.hannibal2.skyhanni.config.commands.brigadier.BaseBrigadierBuilder
 import at.hannibal2.skyhanni.config.commands.brigadier.CommandData
-import at.hannibal2.skyhanni.events.utils.PreInitFinishedEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.test.command.requireDevEnv
@@ -23,8 +22,8 @@ object CommandsRegistry {
 
     fun getDispatcherNullable(): CommandDispatcher<Any?>? = brigadierDispatcher
 
-    @HandleEvent(PreInitFinishedEvent::class)
-    fun onPreInitFinished() {
+    @HandleEvent
+    private fun onPreInitFinished() {
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
             this.brigadierDispatcher = dispatcher as CommandDispatcher<Any?>
             CommandRegistrationEvent(dispatcher).post()
@@ -49,21 +48,6 @@ object CommandsRegistry {
             dispatcher.register(LiteralArgumentBuilder.literal<FabricClientCommandSource>(it).redirect(original).executes(original.command))
         }
         addBuilder(builders)
-    }
-
-    fun <T : CommandBuilderBase> T.addToRegister(
-        dispatcher: CommandDispatcher<FabricClientCommandSource>,
-        builders: MutableList<CommandData>,
-    ) {
-        if (this !is CommandBuilder) return // complex commands are not supported in 1.21+ right now
-        val builder = BaseBrigadierBuilder(name).apply {
-            this.description = this@addToRegister.descriptor
-            this.aliases = this@addToRegister.aliases
-            this.category = this@addToRegister.category
-
-            legacyCallbackArgs(this@addToRegister.getCallback())
-        }
-        builder.addToRegister(dispatcher, builders)
     }
 
     // Adds the command to the builders list in a way that all commands are ordered depending on their category and name.

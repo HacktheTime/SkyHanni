@@ -32,8 +32,6 @@ import at.hannibal2.skyhanni.utils.StringUtils.addSkyHanniUtm
 import at.hannibal2.skyhanni.utils.StringUtils.firstLetterUppercase
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.INFINITE
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -73,7 +71,7 @@ object DiscordRPCManager {
     internal var stackingEnchants: Map<String, Enchant.Stacking> = emptyMap()
         private set
 
-    private fun isConnected() = client?.isConnected == true
+    private fun isConnected() = client?.connected == true
     private fun isEnabled() = config.enabled.get()
 
     @HandleEvent
@@ -195,7 +193,7 @@ object DiscordRPCManager {
     fun start(progress: ChatProgressUpdates, fromCommand: Boolean = false) {
         progress.update("call start")
         synchronized(clientLifecycleLock) {
-            if (client?.isConnected == true) {
+            if (client?.connected == true) {
                 progress.end("already connected")
                 return
             }
@@ -374,7 +372,7 @@ object DiscordRPCManager {
 
 
     private fun requestLiveUserFromConnectedClient(activeClient: DiscordIPC?): DiscordUserIdentity? {
-        val liveClient = activeClient?.takeIf { it.isConnected } ?: return null
+        val liveClient = activeClient?.takeIf { it.connected } ?: return null
         return runCatching { liveClient.requestCurrentUserIdentity() }.getOrNull()
     }
 
@@ -411,9 +409,9 @@ object DiscordRPCManager {
 
         return synchronized(userProbeLock) {
             // Re-check after entering lock to avoid opening a second client while RPC startup is in flight.
-            val (recheckedClient, recheckedStartInProgress) = synchronized(clientLifecycleLock) {
+            val [recheckedClient, recheckedStartInProgress] = synchronized(clientLifecycleLock) {
                 val liveClient = client
-                if (liveClient != null && !liveClient.isConnected) client = null
+                if (liveClient != null && !liveClient.connected) client = null
                 client to startInProgress
             }
             requestLiveUserFromConnectedClient(recheckedClient)

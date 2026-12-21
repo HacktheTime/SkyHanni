@@ -13,7 +13,7 @@ import at.hannibal2.skyhanni.utils.renderables.Renderable
 import at.hannibal2.skyhanni.utils.renderables.container.VerticalContainerRenderable.Companion.vertical
 import at.hannibal2.skyhanni.utils.renderables.primitives.StringRenderable
 import at.hannibal2.skyhanni.utils.renderables.primitives.placeholder
-import com.mojang.blaze3d.opengl.GlStateManager
+import com.mojang.blaze3d.platform.InputConstants
 import java.awt.Color
 
 class SearchableStorageReminderGui(private var search: String = "") : SkyHanniBaseScreen() {
@@ -75,8 +75,8 @@ class SearchableStorageReminderGui(private var search: String = "") : SkyHanniBa
 
     private fun string(text: String): Renderable = StringRenderable(text, horizontalAlign = RenderUtils.HorizontalAlignment.CENTER)
 
-    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, mouseButton: Int) {
-        val (relativeMouseX, relativeMouseY) = getRelativeMousePos()
+    override fun onMouseClicked(originalMouseX: Int, originalMouseY: Int, key: InputConstants.Key) {
+        val [relativeMouseX, relativeMouseY] = getRelativeMousePos()
 
         content?.let { content ->
             val display = display ?: return

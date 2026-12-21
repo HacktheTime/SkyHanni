@@ -23,8 +23,7 @@ object TabListReader {
     private val config get() = SkyHanniMod.feature.gui.compactTabList
     private val patternGroup = RepoPattern.group("misc.compacttablist")
     var hypixelAdvertisingString = "HYPIXEL.NET"
-    var renderColumns = mutableListOf<RenderColumn>()
-        private set
+    val renderColumns = mutableListOf<RenderColumn>()
 
     private var lastTabComponents: List<Component>? = null
     private var lastFooterComponent: List<Component>? = null
@@ -150,7 +149,8 @@ object TabListReader {
         parseSections(columns)
 
         val renderColumn = RenderColumn()
-        renderColumns = mutableListOf(renderColumn)
+        renderColumns.clear()
+        renderColumns.add(renderColumn)
         combineColumnsToRender(columns, renderColumn)
     }
 

@@ -1,16 +1,16 @@
 package at.hannibal2.skyhanni.config.features.garden
 
+import at.hannibal2.skyhanni.config.ConfigEditorKeyMapping
 import at.hannibal2.skyhanni.config.FeatureDependencyRequirement
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.features.garden.farming.GardenCustomKeybinds
-import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.InputKeys
 import com.google.gson.annotations.Expose
+import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
-import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.observer.Property
-import org.lwjgl.glfw.GLFW
 
 class KeyBindConfig {
     @Expose
@@ -76,49 +76,49 @@ class KeyBindConfig {
 
     @Expose
     @ConfigOption(name = "Attack", desc = "")
-    @ConfigEditorKeybind(defaultKey = KeyboardManager.LEFT_MOUSE)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.MOUSE_BUTTON_LEFT, type = MOUSE)
     @FeatureDependencyRequirement("#enabled")
-    val attack: Property<Int> = Property.of(KeyboardManager.LEFT_MOUSE)
+    val attack: Property<InputConstants.Key> = Property.of(InputKeys.MOUSE_BUTTON_LEFT)
 
     @Expose
     @ConfigOption(name = "Use Item", desc = "")
-    @ConfigEditorKeybind(defaultKey = KeyboardManager.RIGHT_MOUSE)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.MOUSE_BUTTON_RIGHT, type = MOUSE)
     @FeatureDependencyRequirement("#enabled")
-    val useItem: Property<Int> = Property.of(KeyboardManager.RIGHT_MOUSE)
+    val useItem: Property<InputConstants.Key> = Property.of(InputKeys.MOUSE_BUTTON_RIGHT)
 
     @Expose
     @ConfigOption(name = "Move Left", desc = "")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_A)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_A)
     @FeatureDependencyRequirement("#enabled")
-    val left: Property<Int> = Property.of(GLFW.GLFW_KEY_A)
+    val left: Property<InputConstants.Key> = Property.of(InputKeys.KEY_A)
 
     @Expose
     @ConfigOption(name = "Move Right", desc = "")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_D)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_D)
     @FeatureDependencyRequirement("#enabled")
-    val right: Property<Int> = Property.of(GLFW.GLFW_KEY_D)
+    val right: Property<InputConstants.Key> = Property.of(InputKeys.KEY_D)
 
     @Expose
     @ConfigOption(name = "Move Forward", desc = "")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_W)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_W)
     @FeatureDependencyRequirement("#enabled")
-    val forward: Property<Int> = Property.of(GLFW.GLFW_KEY_W)
+    val forward: Property<InputConstants.Key> = Property.of(InputKeys.KEY_W)
 
     @Expose
     @ConfigOption(name = "Move Back", desc = "")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_S)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_S)
     @FeatureDependencyRequirement("#enabled")
-    val back: Property<Int> = Property.of(GLFW.GLFW_KEY_S)
+    val back: Property<InputConstants.Key> = Property.of(InputKeys.KEY_S)
 
     @Expose
     @ConfigOption(name = "Jump", desc = "")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_SPACE)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_SPACE)
     @FeatureDependencyRequirement("#enabled")
-    val jump: Property<Int> = Property.of(GLFW.GLFW_KEY_SPACE)
+    val jump: Property<InputConstants.Key> = Property.of(InputKeys.KEY_SPACE)
 
     @Expose
     @ConfigOption(name = "Sneak", desc = "")
-    @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_LEFT_SHIFT)
+    @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_LSHIFT)
     @FeatureDependencyRequirement("#enabled")
-    val sneak: Property<Int> = Property.of(GLFW.GLFW_KEY_LEFT_SHIFT)
+    val sneak: Property<InputConstants.Key> = Property.of(InputKeys.KEY_LSHIFT)
 }

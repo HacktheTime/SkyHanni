@@ -13,13 +13,12 @@ import at.hannibal2.skyhanni.utils.coroutines.CoroutineSettings
 import de.hype.bingonet.shared.constants.Islands
 import de.hype.bingonet.shared.constants.StatusConstants
 import de.hype.bingonet.shared.objects.SplashData
-import kotlinx.coroutines.Job
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.time.Duration.Companion.INFINITE
+import kotlinx.coroutines.Job
 
 @SkyHanniModule
 object DiscordSplashNotificationHook {
@@ -39,8 +38,8 @@ object DiscordSplashNotificationHook {
     @Volatile private var enabledLastTick = false
     @Volatile private var unsupportedMessageSent = false
 
-    @HandleEvent(ConfigLoadEvent::class)
-    fun onConfigLoad() {
+    @HandleEvent
+    fun onConfigLoad(event: ConfigLoadEvent) {
         syncLifecycle(force = true)
     }
 

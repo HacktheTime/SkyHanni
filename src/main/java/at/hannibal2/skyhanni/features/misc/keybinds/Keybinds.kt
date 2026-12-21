@@ -12,11 +12,13 @@ import at.hannibal2.skyhanni.events.minecraft.KeyUpEvent
 import at.hannibal2.skyhanni.skyhannimodule.SkyHanniModule
 import at.hannibal2.skyhanni.test.command.ErrorManager
 import at.hannibal2.skyhanni.utils.ChatUtils
+import at.hannibal2.skyhanni.utils.InputKeys
 import at.hannibal2.skyhanni.utils.KeyboardManager
+import at.hannibal2.skyhanni.utils.KeyboardManager.fullDisplayName
 import at.hannibal2.skyhanni.utils.KeyboardManager.isKeyHeld
 import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
-import org.lwjgl.glfw.GLFW
 
 @SkyHanniModule
 object Keybinds {
@@ -33,12 +35,12 @@ object Keybinds {
     private var chordActive = false
 
     // replaced name tracking with code tracking to avoid mismatches (e.g. mouse buttons)
-    private val chordBaseKeyCodes = mutableSetOf<Int>()
+    private val chordBaseKeyCodes = mutableSetOf<InputConstants.Key>()
     private var chordPeakCombo: Keybind? = null
     private var chordPeakSize = 0
 
     @Volatile private var cachedVanillaKeys: Map<String, String>? = null
-    @Volatile private var cachedVanillaKeyCodes: Set<Int>? = null
+    @Volatile private var cachedVanillaKeyCodes: Set<InputConstants.Key>? = null
     private var lastVanillaCacheStamp: Long = 0L
 
     fun normalizeCombo(combo: String): String {
@@ -78,14 +80,14 @@ object Keybinds {
         val cached = cachedVanillaKeys
         if (cached != null && (now - lastVanillaCacheStamp) < 5_000) return cached
         val map = mutableMapOf<String, String>()
-        val codes = mutableSetOf<Int>()
+        val codes = mutableSetOf<InputConstants.Key>()
         try {
              try {
                  val mc = Minecraft.getInstance()
                  for (kb in mc.options.keyMappings) {
                      try {
-                         val code = kb.key.value
-                         if (code == -1) continue
+                         val code = kb.key
+                         if (code == InputConstants.UNKNOWN) continue
                          val label = kb.key.displayName.string
                          codes += code
                          val keyName = keyName(code)
@@ -103,7 +105,7 @@ object Keybinds {
 
     fun isVanillaBoundKeyName(name: String): Boolean = vanillaBoundKeyNames().containsKey(name.uppercase())
 
-    private fun isVanillaKeyCode(code: Int): Boolean {
+    private fun isVanillaKeyCode(code: InputConstants.Key): Boolean {
         vanillaBoundKeyNames() // refresh if needed
         return cachedVanillaKeyCodes?.contains(code) == true
     }
@@ -161,25 +163,25 @@ object Keybinds {
         }
     }
 
-    private fun keyName(code: Int): String = try {
-        KeyboardManager.getKeyName(code).uppercase()
+    private fun keyName(code: InputConstants.Key): String = try {
+        code.fullDisplayName.uppercase()
     } catch (_: Throwable) {
         code.toString()
     }
 
-    private fun isModifier(code: Int) = code in setOf(
-        GLFW.GLFW_KEY_RIGHT_CONTROL,
-        GLFW.GLFW_KEY_LEFT_CONTROL,
-        GLFW.GLFW_KEY_RIGHT_SHIFT,
-        GLFW.GLFW_KEY_LEFT_SHIFT,
-        GLFW.GLFW_KEY_RIGHT_ALT,
-        GLFW.GLFW_KEY_LEFT_ALT,
+    private fun isModifier(code: InputConstants.Key) = code in setOf(
+        InputKeys.KEY_RCONTROL,
+        InputKeys.KEY_LCONTROL,
+        InputKeys.KEY_RSHIFT,
+        InputKeys.KEY_LSHIFT,
+        InputKeys.KEY_RALT,
+        InputKeys.KEY_LALT,
     )
 
     private fun currentModifiers(): Set<String> = buildSet {
-        if (GLFW.GLFW_KEY_LEFT_CONTROL.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_CONTROL.isKeyHeld()) add("CTRL")
-        if (GLFW.GLFW_KEY_LEFT_SHIFT.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_SHIFT.isKeyHeld()) add("SHIFT")
-        if (GLFW.GLFW_KEY_LEFT_ALT.isKeyHeld() || GLFW.GLFW_KEY_RIGHT_ALT.isKeyHeld()) add("ALT")
+        if (InputKeys.KEY_LCONTROL.isKeyHeld() || InputKeys.KEY_RCONTROL.isKeyHeld()) add("CTRL")
+        if (InputKeys.KEY_LSHIFT.isKeyHeld() || InputKeys.KEY_RSHIFT.isKeyHeld()) add("SHIFT")
+        if (InputKeys.KEY_LALT.isKeyHeld() || InputKeys.KEY_RALT.isKeyHeld()) add("ALT")
     }
 
     private fun currentBaseKeyNames(): Set<String> = chordBaseKeyCodes.map { keyName(it) }.toSet()
@@ -261,7 +263,7 @@ object Keybinds {
             if (MinecraftCompat.screen != null) {
                 resetChord(); return
             }
-            val code = e.keyCode
+            val code = e.key
             if (isModifier(code)) return
             // Ignore vanilla movement/action keys (do not consume or create base entries)
             if (isVanillaKeyCode(code)) return
@@ -280,7 +282,7 @@ object Keybinds {
             if (MinecraftCompat.screen != null) {
                 resetChord(); return
             }
-            val code = e.keyCode
+            val code = e.key
             if (isModifier(code)) return
             // Releasing an ignored vanilla key: if no custom base keys remain, execute
             if (isVanillaKeyCode(code)) {
