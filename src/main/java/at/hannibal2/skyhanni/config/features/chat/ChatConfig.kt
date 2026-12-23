@@ -5,6 +5,7 @@ import at.hannibal2.skyhanni.config.FeatureDependencyRequirement
 import at.hannibal2.skyhanni.config.FeatureToggle
 import at.hannibal2.skyhanni.config.core.config.KeyBind
 import at.hannibal2.skyhanni.config.core.config.Position
+import at.hannibal2.skyhanni.utils.InputKeys
 import com.google.gson.annotations.Expose
 import com.mojang.blaze3d.platform.InputConstants
 import io.github.notenoughupdates.moulconfig.annotations.Accordion
@@ -245,7 +246,7 @@ class ChatConfig {
             " but this one will be the default if no custom one is set for the related feature.",
     )
     @ConfigEditorKeyMapping(defaultKey = InputConstants.KEY_R)
-    val defaultChatPrompt: InputConstants.Key = InputConstants.UNKNOWN
+    val defaultChatPrompt: InputConstants.Key = InputKeys.KEY_R
 
     @Expose
     @ConfigOption(
