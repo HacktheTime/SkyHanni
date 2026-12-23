@@ -25,6 +25,7 @@ import at.hannibal2.skyhanni.utils.StringUtils.cleanPlayerName
 import at.hannibal2.skyhanni.utils.StringUtils.removeColor
 import kotlin.time.Duration.Companion.seconds
 
+// TODO: add tab completion
 @SkyHanniModule
 object PartyChatCommands {
     private val config get() = SkyHanniMod.feature.misc.partyCommands
@@ -52,7 +53,7 @@ object PartyChatCommands {
             },
         ),
         PartyChatCommand(
-            listOf("pw", "warp", "warpus"),
+            listOf("pw", "warp", "w", "warpus"),
             { it.effectiveWarp },
             execute = { _, _ ->
                 lastWarp = SimpleTimeMark.now()

@@ -80,7 +80,10 @@ class PartyCommandsConfig {
 
     @Expose
     @ConfigEditorDropdown
-    @ConfigOption(name = "Default Kick Offline - Ask Threshold", desc = "Minimum trust level to ask to kick offline")
+    @ConfigOption(
+        name = "Default Kick Offline - Ask Threshold",
+        desc = "Minimum trust level to ask to kick offline",
+    )
     var defaultKickOfflineAsk: FriendLevel = FriendLevel.FRIENDS
 
     @Expose
@@ -177,7 +180,10 @@ class PartyCommandsConfig {
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "TPS", desc = "Sends current TPS into Party Chat if someone types §b!tps§r.")
+    @ConfigOption(
+        name = "TPS",
+        desc = "Sends current TPS into Party Chat if someone types §b!tps§r.",
+    )
     var tpsCommand: Boolean = false
 
     inner class TrustUserConfig(@Expose var name: String) : Config() {
@@ -326,7 +332,10 @@ class PartyCommandsConfig {
 
     @Expose
     @ConfigEditorBoolean
-    @ConfigOption(name = "Show reminder", desc = "Show a reminder when an unauthorized player tries to run a command.")
+    @ConfigOption(
+        name = "Show reminder",
+        desc = "Show a reminder when an unauthorized player tries to run a command.",
+    )
     var showIgnoredReminder: Boolean = true
 
     @Expose
