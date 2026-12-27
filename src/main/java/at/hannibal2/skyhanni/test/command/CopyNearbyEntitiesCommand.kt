@@ -30,6 +30,7 @@ import at.hannibal2.skyhanni.utils.OSUtils
 import at.hannibal2.skyhanni.utils.SafeItemStack
 import at.hannibal2.skyhanni.utils.compat.EntityCompat.getEquipmentSlots
 import at.hannibal2.skyhanni.utils.compat.InventoryCompat.orNull
+import at.hannibal2.skyhanni.utils.compat.MinecraftCompat
 import at.hannibal2.skyhanni.utils.compat.findHealthReal
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompat
 import at.hannibal2.skyhanni.utils.compat.formattedTextCompatLeadingWhiteLessResets
@@ -60,6 +61,7 @@ object CopyNearbyEntitiesCommand {
     private fun buildCommandResult(searchRadius: Int): List<String> = buildList {
         val start = LocationUtils.playerLocation()
         for (entity in EntityUtils.getAllEntities().sortedBy { it.id }) {
+            if (entity == MinecraftCompat.localPlayerOrNull) continue
             val position = entity.blockPosition()
             val vec = position.toLorenzVec()
             val distance = start.distance(vec)

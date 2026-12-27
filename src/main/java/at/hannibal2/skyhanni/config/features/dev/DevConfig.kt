@@ -73,6 +73,14 @@ class DevConfig {
 
     @Expose
     @ConfigOption(
+        name = "Copy Open Inventory Keybind",
+        desc = "Copy each item's name, description, and ID to the clipboard. Hold Shift to include all components instead of a separate ID.",
+    )
+    @ConfigEditorKeyMapping
+    var copyOpenInventoryKeybind = InputConstants.UNKNOWN
+
+    @Expose
+    @ConfigOption(
         name = "World Edit",
         desc = "Use wood axe or command /shworldedit to render a box, similar like the WorldEdit plugin.",
     )
